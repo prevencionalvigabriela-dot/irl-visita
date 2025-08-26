@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Información de Riesgos Laborales - Obra de Construcción</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/signature_pad@4.0.0/dist/signature_pad.umd.min.js"></script>
+    <style>
+        :root {
+            --primary: #2c3e50;
+            --secondary: #e74c3c;
+            --accent: #3498db;
+            --light: #ecf0f1;
+            --dark: #2c3e50;
+            --success: #27ae60;
+        }
+        
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #f5f5f5;
+            color: #333;
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        header {
+            background-color: var(--primary);
+            color: white;
+            padding: 20px;
+            text-align: center;
+            border-radius: 5px 5px 0 0;
+            margin-bottom: 20px;
+        }
+        
+        .logo {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 15px;
+        }
+        
+        .logo img {
+            height: 60px;
+            margin-right: 15px;
+        }
+        
+        h1, h2, h3 {
+            margin-bottom: 15px;
+            color: var(--primary);
+        }
+        
+        .section {
+            background: white;
+            border-radius: 5px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        
+        .risk-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 15px 0;
+        }
+        
+        .risk-table th, .risk-table td {
+            border: 1px solid #ddd;
+            padding: 10px;
+            text-align: left;
+        }
+        
+        .risk-table th {
+            background-color: var(--primary);
+            color: white;
+        }
+        
+        .risk-table tr:nth-child(even) {
+            background-color: #f2f2f2;
+        }
+        
+        .form-group {
+            margin-bottom: 15px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+        
+        input, select, textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 16px;
+        }
+        
+        button {
+            background-color: var(--accent);
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: bold;
+            margin-top: 10px;
+            transition: background-color 0.3s;
+        }
+        
+        button:hover {
+            background-color: #2980b9;
+        }
+        
+        .signature-container {
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            margin-bottom: 15px;
+        }
+        
+        #signature-pad {
+            width: 100%;
+            height: 150px;
+            background-color: white;
+        }
+        
+        .signature-actions {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 10px;
+        }
+        
+        .signature-actions button {
+            width: 48%;
+            padding: 8px;
+        }
+        
+        .clear-btn {
+            background-color: var(--secondary);
+        }
+        
+        .qr-container {
+            text-align: center;
+            margin: 20px 0;
+            padding: 15px;
+            background: white;
+            border-radius: 5px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        
+        #qrcode {
+            display: inline-block;
+            margin: 15px 0;
+        }
+        
+        .confirmation {
+            display: none;
+            background-color: var(--success);
+            color: white;
+            padding: 15px;
+            border-radius: 5px;
+            text-align: center;
+            margin-top: 20px;
+        }
+        
+        .receipt {
+            display: none;
+            background: white;
+            padding: 20px;
+            border-radius: 5px;
+            margin-top: 20px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        
+        .tab-container {
+            margin-top: 20px;
+        }
+        
+        .tabs {
+            display: flex;
+            border-bottom: 1px solid #ddd;
+            margin-bottom: 20px;
+        }
+        
+        .tab {
+            padding: 10px 20px;
+            cursor: pointer;
+            background: #f1f1f1;
+            border: 1px solid #ddd;
+            border-bottom: none;
+            border-radius: 5px 5px 0 0;
+            margin-right: 5px;
+        }
+        
+        .tab.active {
+            background: white;
+            border-bottom: 1px solid white;
+            margin-bottom: -1px;
+        }
+        
+        .tab-content {
+            display: none;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        @media (max-width: 768px) {
+            .tabs {
+                flex-direction: column;
+            }
+            
+            .tab {
+                margin-bottom: 5px;
+                border-radius: 5px;
+                border: 1px solid #ddd;
+            }
+            
+            .tab.active {
+                border-bottom: 1px solid #ddd;
+                margin-bottom: 5px;
+            }
+        }
+        
+        .required::after {
+            content: " *";
+            color: var(--secondary);
+        }
+        
+        .print-btn {
+            background-color: var(--primary);
+        }
+        
+        .email-btn {
+            background-color: var(--success);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="logo">
+                <h1>INFORMACIÓN DE RIESGOS LABORALES</h1>
+            </div>
+            <p>Obra de Construcción - Seguridad y Prevención de Riesgos</p>
+        </header>
+
+        <div class="qr-container">
+            <h2>Escanea este código QR para acceder a la información</h2>
+            <div id="qrcode"></div>
+            <p>Esta información es obligatoria para todos los visitantes de la obra</p>
+        </div>
+
+        <div class="tab-container">
+            <div class="tabs">
+                <div class="tab active" onclick="openTab('info')">Información de Riesgos</div>
+                <div class="tab" onclick="openTab('form')">Registro de Visitante</div>
+            </div>
+
+            <div id="info" class="tab-content active">
+                <div class="section">
+                    <h2>Riesgos en Obra de Construcción</h2>
+                    <p>De conformidad con el Decreto N°44 del Ministerio de Trabajo y Previsión Social, se informa sobre los riesgos laborales presentes en esta obra de construcción y las medidas preventivas correspondientes.</p>
+                    
+                    <h3>1. Riesgos Generales</h3>
+                    <table class="risk-table">
+                        <thead>
+                            <tr>
+                                <th>Riesgo</th>
+                                <th>Consecuencias</th>
+                                <th>Medidas Preventivas</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>Caídas a mismo y distinto nivel</td>
+                                <td>Fracturas, esguinces, contusiones, heridas</td>
+                                <td>Transitar solo por vías habilitadas, usar calzado de seguridad, mantener orden y limpieza</td>
+                            </tr>
+                            <tr>
+                                <td>Golpes por/contra objetos</td>
+                                <td>Contusiones, lesiones múltiples, fracturas</td>
+                                <td>Almacenamiento correcto de materiales, mantener orden en el lugar de trabajo, uso de casco</td>
+                            </tr>
+                            <tr>
+                                <td>Exposición a partículas</td>
+                                <td>Lesión ocular, lesión facial</td>
+                                <td>Uso de protección ocular y facial, delimitar zonas de trabajo, mantener áreas despejadas</td>
+                            </tr>
+                            <tr>
+                                <td>Contacto con energía eléctrica</td>
+                                <td>Quemaduras, electrocución, muerte</td>
+                                <td>Inspección de cables y equipos, no intervenir instalaciones eléctricas, señalización adecuada</td>
+                            </tr>
+                            <tr>
+                                <td>Atrapamientos</td>
+                                <td>Lesiones múltiples, desmembramientos, fracturas</td>
+                                <td>No usar ropas sueltas, respetar protecciones de máquinas, sistema de parada de emergencia</td>
+                            </tr>
+                        </tbody>
+                    </table>
+
+                    <h3>2. Riesgos Específicos de Construcción</h3>
+                    <table class="risk-table">
+                        <thead>
+                            <tr>
+                                <th>Riesgo</th>
+                                <th>Consecuencias</th>
+                                <th>Medidas Preventivas</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>Caída de altura</td>
+                                <td>Incapacidades transitorias, fracturas, muerte</td>
+                                <td>Uso de arnés y línea de vida, anclaje seguro, trabajo en equipo, examen de altura vigente</td>
+                            </tr>
+                            <tr>
+                                <td>Manejo de maquinaria pesada</td>
+                                <td>Atropellos, aprisionamientos, lesiones graves</td>
+                                <td>Señalización, delimitación de zonas, comunicación con operadores, chaleco reflectante</td>
+                            </tr>
+                            <tr>
+                                <td>Exposición a ruido</td>
+                                <td>Hipoacusia, sordera profesional</td>
+                                <td>Uso de protección auditiva, rotación de actividades, confinamiento de fuentes de ruido</td>
+                            </tr>
+                            <tr>
+                                <td>Manipulación de cargas</td>
+                                <td>Lesiones musculoesqueléticas, hernias, fracturas</td>
+                                <td>Técnicas correctas de levantamiento, ayuda mecánica, no superar pesos establecidos</td>
+                            </tr>
+                            <tr>
+                                <td>Espacios confinados</td>
+                                <td>Asfixia, intoxicación, muerte</td>
+                                <td>Permisos especiales, medición de atmósfera, equipo de rescate, vigilancia externa</td>
+                            </tr>
+                        </tbody>
+                    </table>
+
+                    <h3>3. Equipos de Protección Personal Obligatorios</h3>
+                    <ul>
+                        <li>Casco de seguridad</li>
+                        <li>Chaleco reflectante de alta visibilidad</li>
+                        <li>Calzado de seguridad con puntera de acero</li>
+                        <li>Protectores auditivos (en zonas señalizadas)</li>
+                        <li>Gafas de seguridad (en zonas de trabajo específicas)</li>
+                    </ul>
+
+                    <h3>4. Procedimientos en Caso de Emergencia</h3>
+                    <p>En caso de emergencia, siga estas instrucciones:</p>
+                    <ul>
+                        <li>Mantenga la calma</li>
+                        <li>Siga las instrucciones del coordinador de seguridad</li>
+                        <li>Desplácese por las vías de evacuación señalizadas</li>
+                        <li>Diríjase al punto de encuentro establecido</li>
+                        <li>No use ascensores en caso de incendio o sismo</li>
+                        <li>Esperar las instrucciones del personal autorizado</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div id="form" class="tab-content">
+                <div class="section">
+                    <h2>Registro de Visitante</h2>
+                    <p>Complete sus datos para registrar que ha sido informado sobre los riesgos laborales en esta obra.</p>
+                    
+                    <form id="visitor-form">
+                        <div class="form-group">
+                            <label for="name" class="required">Nombre completo</label>
+                            <input type="text" id="name" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="rut" class="required">RUT</label>
+                            <input type="text" id="rut" placeholder="12345678-9" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="company" class="required">Empresa</label>
+                            <input type="text" id="company" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="position" class="required">Cargo</label>
+                            <input type="text" id="position" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="date" class="required">Fecha</label>
+                            <input type="date" id="date" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="phone" class="required">Teléfono de contacto</label>
+                            <input type="tel" id="phone" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="email">Correo electrónico</label>
+                            <input type="email" id="email">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="required">Firma digital</label>
+                            <p>Por favor, firme en el recuadro inferior para confirmar que ha recibido la información sobre riesgos laborales</p>
+                            <div class="signature-container">
+                                <canvas id="signature-pad"></canvas>
+                            </div>
+                            <div class="signature-actions">
+                                <button type="button" class="clear-btn" id="clear-signature">Limpiar firma</button>
+                            </div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label>
+                                <input type="checkbox" id="accept" required>
+                                <span class="required">Declaro haber recibido información completa sobre los riesgos laborales presentes en esta obra, las medidas preventivas y los procedimientos de emergencia. Me comprometo a cumplir con todas las normas de seguridad durante mi visita.</span>
+                            </label>
+                        </div>
+                        
+                        <button type="submit" id="submit-btn">Enviar registro</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div class="confirmation" id="confirmation">
+            <h2>¡Registro completado con éxito!</h2>
+            <p>Su información ha sido registrada correctamente. Puede mostrar este comprobante al personal de seguridad.</p>
+        </div>
+
+        <div class="receipt" id="receipt">
+            <h2 style="text-align: center;">Comprobante de Registro</h2>
+            <p style="text-align: center;">Información de Riesgos Laborales - Obra de Construcción</p>
+            
+            <div class="section">
+                <h3>Datos del Visitante</h3>
+                <p><strong>Nombre:</strong> <span id="receipt-name"></span></p>
+                <p><strong>RUT:</strong> <span id="receipt-rut"></span></p>
+                <p><strong>Empresa:</strong> <span id="receipt-company"></span></p>
+                <p><strong>Cargo:</strong> <span id="receipt-position"></span></p>
+                <p><strong>Fecha:</strong> <span id="receipt-date"></span></p>
+                <p><strong>Teléfono:</strong> <span id="receipt-phone"></span></p>
+                <p><strong>Correo electrónico:</strong> <span id="receipt-email"></span></p>
+                
+                <h3>Declaración</h3>
+                <p>El/la abajo firmante declara haber recibido información completa sobre los riesgos laborales presentes en la obra, las medidas preventivas y los procedimientos de emergencia, comprometiéndose a cumplir con todas las normas de seguridad durante su visita.</p>
+                
+                <div style="margin-top: 30px;">
+                    <p>Firma:</p>
+                    <img id="receipt-signature" style="max-width: 300px; border: 1px dashed #ccc; margin-top: 10px;">
+                </div>
+                
+                <div style="margin-top: 40px;">
+                    <p>_________________________________________</p>
+                    <p>Firma responsable de seguridad</p>
+                </div>
+            </div>
+            
+            <div style="margin-top: 20px; text-align: center;">
+                <button onclick="window.print()" class="print-btn">Imprimir comprobante</button>
+                <button onclick="sendEmail()" class="email-btn">Enviar por correo</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Generar código QR
+        document.addEventListener('DOMContentLoaded', function() {
+            // Generar QR con la URL actual
+            var qrcode = new QRCode(document.getElementById("qrcode"), {
+                text: window.location.href,
+                width: 200,
+                height: 200,
+                colorDark : "#000000",
+                colorLight : "#ffffff",
+                correctLevel : QRCode.CorrectLevel.H
+            });
+            
+            // Inicializar pad de firma
+            var canvas = document.getElementById('signature-pad');
+            var signaturePad = new SignaturePad(canvas);
+            
+            // Ajustar canvas para alta resolución en dispositivos móviles
+            function resizeCanvas() {
+                var ratio = Math.max(window.devicePixelRatio || 1, 1);
+                canvas.width = canvas.offsetWidth * ratio;
+                canvas.height = canvas.offsetHeight * ratio;
+                canvas.getContext("2d").scale(ratio, ratio);
+                signaturePad.clear(); // Limpiar el pad después de redimensionar
+            }
+            
+            window.addEventListener('resize', resizeCanvas);
+            resizeCanvas();
+            
+            document.getElementById('clear-signature').addEventListener('click', function() {
+                signaturePad.clear();
+            });
+            
+            // Manejar envío del formulario
+            document.getElementById('visitor-form').addEventListener('submit', function(e) {
+                e.preventDefault();
+                
+                if (signaturePad.isEmpty()) {
+                    alert('Por favor, proporcione su firma digital');
+                    return;
+                }
+                
+                // Mostrar confirmación
+                document.getElementById('confirmation').style.display = 'block';
+                
+                // Llenar comprobante
+                document.getElementById('receipt-name').textContent = document.getElementById('name').value;
+                document.getElementById('receipt-rut').textContent = document.getElementById('rut').value;
+                document.getElementById('receipt-company').textContent = document.getElementById('company').value;
+                document.getElementById('receipt-position').textContent = document.getElementById('position').value;
+                document.getElementById('receipt-date').textContent = document.getElementById('date').value;
+                document.getElementById('receipt-phone').textContent = document.getElementById('phone').value;
+                document.getElementById('receipt-email').textContent = document.getElementById('email').value || 'No proporcionado';
+                
+                // Convertir firma a imagen
+                document.getElementById('receipt-signature').src = signaturePad.toDataURL();
+                
+                // Mostrar comprobante
+                document.getElementById('receipt').style.display = 'block';
+                
+                // Desplazar a la sección de comprobante
+                document.getElementById('receipt').scrollIntoView({ behavior: 'smooth' });
+                
+                // Aquí normalmente enviarías los datos a un servidor
+                // sendDataToServer();
+            });
+        });
+        
+        function openTab(tabName) {
+            // Ocultar todos los tabs
+            var tabs = document.getElementsByClassName('tab-content');
+            for (var i = 0; i < tabs.length; i++) {
+                tabs[i].classList.remove('active');
+            }
+            
+            // Desactivar todos los botones de tab
+            var tabButtons = document.getElementsByClassName('tab');
+            for (var i = 0; i < tabButtons.length; i++) {
+                tabButtons[i].classList.remove('active');
+            }
+            
+            // Activar el tab seleccionado
+            document.getElementById(tabName).classList.add('active');
+            
+            // Encontrar y activar el botón correspondiente
+            var buttons = document.getElementsByClassName('tab');
+            for (var i = 0; i < buttons.length; i++) {
+                if (buttons[i].getAttribute('onclick').includes(tabName)) {
+                    buttons[i].classList.add('active');
+                }
+            }
+        }
+        
+        function sendEmail() {
+            var email = document.getElementById('email').value;
+            if (!email) {
+                alert('Para enviar por correo, debe proporcionar una dirección de email');
+                return;
+            }
+            
+            // Aquí iría el código para enviar el comprobante por correo
+            alert(`Se enviará el comprobante a: ${email}`);
+            // Normalmente conectarías con un servicio de backend para enviar el email
+        }
+        
+        // Simular envío de datos al servidor
+        function sendDataToServer() {
+            // Esta función enviaría los datos a un servidor para su almacenamiento
+            console.log('Datos enviados al servidor');
+        }
+    </script>
+</body>
+</html>
